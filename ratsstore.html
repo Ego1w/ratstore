@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><ratssoftware class="store"></ratssoftware></title>
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cl-accent: #ffffff;
+      --cl-accent-rgb: 255, 255, 255;
+      --cl-bg: #000000;
+      --cl-bg2: #0a0a0a;
+      --cl-text: #ffffff;
+      --cl-text-dim: rgba(255, 255, 255, 0.75);
+      --cl-text-muted: rgba(255, 255, 255, 0.55);
+      --cl-border: rgba(255, 255, 255, 0.12);
+      --bs-font-sans-serif: 'Poppins', sans-serif;
+      --product-card-image-aspect-ratio: 16/9;
+      --product-image-fit: cover;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--bs-font-sans-serif);
+      background: var(--cl-bg);
+      color: var(--cl-text);
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+
+    /* ── Liquid Background ── */
+    #liquid-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: -1; pointer-events: none;
+    }
+
+    /* ── Click Particles ── */
+    .click-particle {
+      position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999;
+      animation: particle-burst 0.7s ease-out forwards;
+    }
+    @keyframes particle-burst {
+      0%   { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx),var(--ty)) scale(0); opacity: 0; }
+    }
+
+    /* ── Flex wrapper ── */
+    .flex-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
+    .flex-wrapper > .components { flex: 1; }
+
+    /* ── Section Title ── */
+    .section-title { text-align: center; margin-bottom: 2.5rem; }
+    .section-title h2 {
+      color: var(--cl-text) !important; font-weight: 800;
+      letter-spacing: -0.02em; text-shadow: 0 2px 20px rgba(0,0,0,0.8);
+    }
+    .py-20 { padding-top: 5rem; padding-bottom: 5rem; }
+
+    /* ═══════════════════════════════
+       NAVBAR
+    ═══════════════════════════════ */
+    .navbar.component {
+      background: rgba(10, 10, 10, 0.85) !important;
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 4px 32px rgba(0,0,0,0.5);
+      transition: box-shadow .3s, border-color .3s;
+    }
+    .navbar.scrolled {
+      box-shadow: 0 4px 40px rgba(0,0,0,0.8) !important;
+      border-bottom-color: rgba(255,255,255,0.15) !important;
+    }
+    .navbar .navbar-brand {
+      color: #ffffff !important; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .navbar .navbar-brand:hover { color: rgba(255,255,255,0.8) !important; }
+    .navbar .nav-link {
+      color: rgba(255, 255, 255, 0.75) !important; font-weight: 500;
+      font-size: .88rem; letter-spacing: .02em; position: relative;
+      padding-bottom: 4px !important; transition: color .2s;
+    }
+    .navbar .nav-link::after {
+      content: ''; position: absolute; left: 50%; bottom: 0; width: 0; height: 1px;
+      background: #ffffff; border-radius: 2px;
+      transform: translateX(-50%); transition: width .25s ease;
+    }
+    .navbar .nav-link:hover { color: #ffffff !important; }
+    .navbar .nav-link:hover::after { width: 70%; }
+
+    .navbar .btn-outline-primary,
+    .navbar .cart .btn {
+      color: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid rgba(255,255,255,0.2) !important;
+      background: rgba(255,255,255,0.05) !important;
+      font-weight: 500; font-size: .83rem; letter-spacing: .03em;
+      border-radius: 8px; padding: 6px 14px; height: 34px;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; transition: background .2s, border-color .2s, color .2s, transform .15s;
+      white-space: nowrap;
+    }
+    .navbar .btn-outline-primary:hover,
+    .navbar .cart .btn:hover {
+      background: rgba(255,255,255,0.15) !important;
+      border-color: rgba(255,255,255,0.4) !important;
+      color: #ffffff !important; transform: translateY(-1px);
+    }
+    .navbar .btn-outline-primary svg,
+    .navbar .cart .btn svg { width: 16px !important; height: 16px !important; flex-shrink: 0; opacity: .9; }
+
+    .navbar .cart .count {
+      position: absolute; top: -5px; right: -5px;
+      background: #ffffff; color: #000000;
+      font-size: .58rem; font-weight: 800; border-radius: 50%;
+      width: 15px; height: 15px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(0,0,0,0.5);
+    }
+    .navbar .cart .btn { position: relative; padding: 6px 10px; }
+
+    .navbar .navbar-toggler { border-color: rgba(255,255,255,0.2) !important; border-radius: 8px; }
+    .navbar .navbar-toggler-icon { filter: invert(1); }
+    .navbar .navbar-collapse {
+      background: rgba(10, 10, 10, 0.95); border-radius: 12px; padding: 8px 12px;
+      margin-top: 8px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px);
+    }
+    @media (min-width: 992px) {
+      .navbar .navbar-collapse { background: transparent; border: none; padding: 0; margin-top: 0; backdrop-filter: none; }
+    }
+
+    /* ═══════════════════════════════
+       HERO
+    ═══════════════════════════════ */
+    .hero.component {
+      position: relative; background-size: cover;
+      background-position: center; overflow: hidden;
+      min-height: 80vh; display: flex; align-items: center;
+    }
+    .hero .bg-overlay {
+      position: absolute; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(10,10,10,0.85) 50%, rgba(0,0,0,0.98) 100%);
+    }
+    .hero .container { position: relative; z-index: 1; }
+
+    .hero-particles { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .hero-particle {
+      position: absolute; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      animation: float-particle linear infinite;
+    }
+    @keyframes float-particle {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: .6; }
+      100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
+    }
+
+    .hero-animate {
+      opacity: 0; transform: translateY(28px);
+      animation: hero-fade-up .75s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes hero-fade-up { to { opacity:1; transform:translateY(0); } }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .25s; }
+    .delay-3 { animation-delay: .4s; }
+    .delay-4 { animation-delay: .55s; }
+    .delay-5 { animation-delay: .7s; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      border-radius: 20px; padding: 5px 14px; font-size: .75rem;
+      font-weight: 600; letter-spacing: .08em; color: #ffffff;
+      text-transform: uppercase; margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .hero-badge svg { width: 13px; height: 13px; fill: #ffffff; animation: pulse-icon 2s ease-in-out infinite; }
+    @keyframes pulse-icon { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.6; transform:scale(1.2); } }
+
+    .hero h1 { color: #ffffff !important; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 4px 30px rgba(0,0,0,.8); line-height: 1.15; }
+    .hero h1 .h1-teal { color: var(--cl-accent); text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+    .hero .content p { color: var(--cl-text-dim) !important; font-size: 1.05rem; line-height: 1.7; max-width: 520px; }
+
+    .hero-icon-row {
+      display: flex !important; flex-wrap: wrap !important; gap: 10px 18px !important;
+      margin-bottom: 26px !important; width: 100% !important; max-width: 100% !important;
+      justify-content: center !important; align-items: center !important;
+    }
+    .hero-icon-chip {
+      display: flex; align-items: center; gap: 6px;
+      color: rgba(255, 255, 255, 0.7); font-size: .78rem; font-weight: 500; white-space: nowrap;
+    }
+    .hero-icon-chip svg { width: 14px; height: 14px; stroke: #ffffff; fill: none; stroke-width: 1.8; flex-shrink: 0; opacity: 1; }
+
+    .fake-searchbar {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(20, 20, 20, 0.75); border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px; padding: 10px 18px; cursor: pointer;
+      backdrop-filter: blur(12px); transition: border-color .25s, box-shadow .25s;
+      max-width: 400px; width: 100%;
+    }
+    .fake-searchbar:hover { border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+    .fake-searchbar svg { stroke: none; fill: none; stroke-width: 2; flex-shrink: 0; width: 16px; height: 16px; }
+    .fake-searchbar .form-control {
+      background: transparent !important; border: none !important; box-shadow: none !important;
+      color: #ffffff !important; cursor: pointer; padding: 0 !important; font-size: .88rem;
+    }
+    .fake-searchbar .form-control::placeholder { color: rgba(255,255,255,0.4); }
+
+    .hero .stats-wrapper { margin-top: 2rem; }
+    .hero .stats {
+      display: inline-flex; flex-wrap: wrap;
+      background: rgba(20, 20, 20, 0.6); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; backdrop-filter: blur(12px); overflow: hidden; max-width: 1000px;
+    }
+    .hero .stats > div {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 13px 22px; border-right: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background .2s; min-width: 90px; border-radius: 12px;
+    }
+    .hero .stats > div:last-child { border-right: none; }
+    .hero .stats > div:hover { background: rgba(255, 255, 255, 0.05); }
+    .hero .stats .value { color: #ffffff !important; font-weight: 800; font-size: 1.15rem; line-height: 1; }
+    .hero .stats .label { color: var(--cl-text-muted); font-size: .68rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; margin-top: 5px; text-align: center; }
+
+    .hero-star-row { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; gap: 2px !important; margin-top: 5px !important; margin-bottom: 2px !important; }
+    .hero-star { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; width: 13px !important; height: 13px !important; }
+    .hero-star svg { width: 13px !important; height: 13px !important; display: block !important; flex-shrink: 0 !important; }
+    .hero-star.full svg { fill: #ffffff !important; }
+    .hero-star.half svg { fill: url(#star-half-grad) !important; }
+    .hero-star.empty svg { fill: rgba(255, 255, 255, 0.15) !important; }
+
+    /* ═══════════════════════════════
+       PRODUCT CARDS
+    ═══════════════════════════════ */
+    @keyframes cardUnfold {
+      0% { opacity: 0; transform: perspective(600px) rotateX(-45deg) scaleY(.7); filter: brightness(.5); }
+      50% { opacity: 1; transform: perspective(600px) rotateX(4deg) scaleY(1.005); filter: brightness(1.04); }
+      75% { transform: perspective(600px) rotateX(-1.5deg) scaleY(.998); }
+      100% { opacity: 1; transform: perspective(600px) rotateX(0) scaleY(1); filter: brightness(1); }
+    }
+    .product-card-wrapper {
+      perspective: 1000px; cursor: pointer;
+      animation: cardUnfold .65s cubic-bezier(.23,1,.32,1) both;
+      transform-origin: top center;
+    }
+    .product-card-inner {
+      transition: transform .15s ease-out, box-shadow .15s ease-out;
+      transform-style: preserve-3d; border-radius: 16px;
+      background: linear-gradient(145deg, #111111 0%, #1a1a1a 50%, #0a0a0a 100%);
+      border: 1px solid var(--cl-border); box-shadow: 0 4px 24px rgba(0,0,0,.6);
+      overflow: hidden; position: relative;
+    }
+    .product-card-inner::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+      pointer-events: none; z-index: 1; border-radius: 16px; opacity: 0; transition: opacity .3s;
+    }
+    .product-card-inner::after {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.06) 0%, transparent 55%);
+      pointer-events: none; z-index: 1; opacity: 0; transition: opacity .2s; border-radius: 16px;
+    }
+    .product-card-wrapper:hover .product-card-inner::before,
+    .product-card-wrapper:hover .product-card-inner::after { opacity: 1; }
+    .product-card-wrapper:hover .product-card-inner {
+      box-shadow: 0 16px 48px rgba(0,0,0,.9), 0 0 32px rgba(255, 255, 255, 0.05), 0 0 1px rgba(255,255,255,0.4) inset;
+      border-color: rgba(255,255,255,0.35);
+    }
+    .product-card-tilt-shine {
+      position: absolute; inset: 0; border-radius: 16px; pointer-events: none; z-index: 2;
+      background: linear-gradient(var(--shine-angle,135deg), rgba(255,255,255,0.06) 0%, transparent 50%);
+      transition: background .1s;
+    }
+    .product-card-inner .card { background: transparent !important; border: none !important; box-shadow: none !important; }
+    .product-card-inner .card-body { background: transparent !important; }
+    .product-card-inner .card-title { color: var(--cl-text) !important; font-weight: 600; letter-spacing: .01em; }
+    .product-card-inner .price { color: #ffffff !important; font-weight: 700; font-size: 1.1em; }
+    .product-card-inner .btn-primary {
+      background: #ffffff !important;
+      border: none !important; color: #000000 !important; font-weight: 700;
+      box-shadow: 0 2px 16px rgba(255,255,255,0.25); transition: box-shadow .2s, transform .15s;
+    }
+    .product-card-inner .btn-primary:hover { box-shadow: 0 4px 28px rgba(255,255,255,0.4) !important; transform: translateY(-1px); }
+    .product-card-inner img { filter: brightness(.92) saturate(1.1); transition: filter .3s, transform .3s; }
+    .product-card-wrapper:hover .product-card-inner img { filter: brightness(1.05) saturate(1.25); transform: scale(1.03); }
+
+    .aspect-product-card-image { aspect-ratio: var(--product-card-image-aspect-ratio); object-fit: var(--product-image-fit); }
+    .object-product-image { width: 100%; height: 100%; object-fit: cover; }
+
+    .product-img-placeholder {
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.05); color: var(--cl-text);
+    }
+
+    .card .overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.6); opacity: 0; transition: opacity .25s;
+    }
+    .card:hover .overlay { opacity: 1; }
+
+    .badges { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; z-index: 2; }
+    .badges div {
+      padding: 3px 10px; border-radius: 6px; font-size: .68rem; font-weight: 700;
+      letter-spacing: .05em; color: #000; text-transform: uppercase;
+      background: rgba(255,255,255,0.9); border: 1px solid rgba(255,255,255,1);
+    }
+
+    .stock-unlimited { display: inline-flex; align-items: center; gap: 4px; color: #ffffff; }
+    .stock-unlimited svg { width: 14px; height: 14px; }
+
+    /* ═══════════════════════════════
+       TESTIMONIALS
+    ═══════════════════════════════ */
+    .testimonial {
+      background: linear-gradient(145deg, #111111 0%, #1a1a1a 50%, #0a0a0a 100%);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 16px;
+      overflow: hidden; position: relative; transition: border-color .25s, box-shadow .25s;
+      box-shadow: 0 4px 20px rgba(0,0,0,.6); margin-bottom: 4px;
+    }
+    .testimonial::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.15), transparent); pointer-events: none;
+    }
+    .testimonial:hover { border-color: rgba(255,255,255,0.25); box-shadow: 0 8px 32px rgba(0,0,0,.8); }
+    .testimonial .main { padding: 20px 20px 14px; }
+    .testimonial .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .testimonial .header .quote { width: 22px; height: 22px; color: rgba(255,255,255,0.2); flex-shrink: 0; }
+    .testimonial .stars { display: flex; align-items: center; gap: 2px; }
+    .testimonial .stars svg { width: 13px; height: 13px; opacity: .9; }
+    .testimonial .message p { color: var(--cl-text-dim) !important; font-size: .87rem; line-height: 1.7; margin-bottom: 0; }
+    .testimonial .footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px 14px; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 10px;
+    }
+    .testimonial .footer .items { color: var(--cl-text-muted); font-size: .75rem; font-weight: 500; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%; }
+    .testimonial .footer .date { color: rgba(255,255,255,0.4); font-size: .72rem; white-space: nowrap; flex-shrink: 0; }
+
+    /* ═══════════════════════════════
+       FAQ
+    ═══════════════════════════════ */
+    .faq-component .accordion-item {
+      background: linear-gradient(145deg, #111111 0%, #1a1a1a 50%, #0a0a0a 100%) !important;
+      border: 1px solid var(--cl-border) !important; border-radius: 12px !important;
+      margin-bottom: 10px; overflow: hidden; transition: border-color .25s, box-shadow .25s; position: relative;
+    }
+    .faq-component .accordion-item::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 40%; height: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.3), transparent); pointer-events: none; border-radius: 12px 0 0 0;
+    }
+    .faq-component .accordion-item:hover { border-color: rgba(255,255,255,0.3) !important; box-shadow: 0 6px 28px rgba(0,0,0,.6), 0 0 16px rgba(255,255,255,0.04); }
+    .faq-component .accordion-button {
+      background: transparent !important; box-shadow: none !important;
+      color: #ffffff !important; font-weight: 600; font-size: .95rem;
+      letter-spacing: .01em; padding: 18px 20px; border: none !important;
+    }
+    .faq-component .accordion-button:not(.collapsed) { color: #ffffff !important; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+    .faq-component .accordion-button::after { filter: invert(1); }
+    .faq-component .accordion-button:not(.collapsed)::after { filter: invert(1); opacity: 1; }
+    .faq-component .accordion-collapse { border-top: 1px solid rgba(255,255,255,0.1); }
+    .faq-component .accordion-body { background: transparent !important; color: var(--cl-text-dim) !important; font-size: .9rem; line-height: 1.75; padding: 16px 20px 20px; }
+    .faq-component .accordion-body a { color: #ffffff !important; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.4); transition: border-color .2s, color .2s; }
+    .faq-component .accordion-body a:hover { color: #ffffff !important; border-bottom-color: rgba(255,255,255,0.9); }
+    .whitespace-pre-line { white-space: pre-line; }
+
+    /* ═══════════════════════════════
+       SOCIALS
+    ═══════════════════════════════ */
+    .socials-component .social {
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(145deg, #111111 0%, #1a1a1a 50%, #0a0a0a 100%);
+      border: 1px solid var(--cl-border); border-radius: 14px; padding: 18px 20px;
+      text-decoration: none; margin-bottom: 16px; position: relative; overflow: hidden;
+      transition: border-color .25s, box-shadow .25s, transform .2s;
+      box-shadow: 0 4px 20px rgba(0,0,0,.5);
+    }
+    .socials-component .social::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 50%; height: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.5), transparent);
+      border-radius: 14px 0 0 0; pointer-events: none; transition: width .3s;
+    }
+    .socials-component .social::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.05) 0%, transparent 65%);
+      opacity: 0; transition: opacity .2s; pointer-events: none;
+    }
+    .socials-component .social:hover {
+      border-color: rgba(255,255,255,0.4);
+      box-shadow: 0 10px 36px rgba(0,0,0,.8), 0 0 24px rgba(255,255,255,0.05);
+      transform: translateY(-3px);
+    }
+    .socials-component .social:hover::before { width: 80%; }
+    .socials-component .social:hover::after { opacity: 1; }
+    .socials-component .social .left { display: flex; align-items: center; gap: 14px; color: var(--cl-text); font-weight: 600; font-size: 1rem; position: relative; z-index: 1; }
+    .socials-component .social .left svg { color: #ffffff; fill: #ffffff; width: 28px; height: 28px; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(255,255,255,0.2)); transition: filter .2s, transform .2s; }
+    .socials-component .social:hover .left svg { filter: drop-shadow(0 0 12px rgba(255,255,255,0.5)); transform: scale(1.12); }
+    .socials-component .social .right { display: flex; align-items: center; position: relative; z-index: 1; }
+    .socials-component .social .right svg { width: 18px; height: 18px; stroke: rgba(255,255,255,0.5); fill: none; transition: stroke .2s, transform .2s; }
+    .socials-component .social:hover .right svg { stroke: #ffffff; transform: translate(2px,-2px); }
+
+    .icon-youtube { color: #fff !important; fill: #fff !important; background: #f00; border-radius: 50%; padding: 4px; filter: none !important; box-shadow: 0 0 8px rgba(255,0,0,0.5), 0 0 0 3px rgba(255,0,0,0.2); }
+    .social:hover .icon-youtube { filter: none !important; box-shadow: 0 0 18px rgba(255,0,0,0.75), 0 0 0 4px rgba(255,0,0,0.3) !important; }
+
+    /* ═══════════════════════════════
+       FOOTER
+    ═══════════════════════════════ */
+    .footer.component {
+      background: rgba(10, 10, 10, 0.82) !important;
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 -4px 40px rgba(0,0,0,0.8), 0 0 24px rgba(255,255,255,0.02 );
+      position: relative;
+    }
+    .footer.component::before {
+      content: ''; position: absolute; top: 0; left: 10%; width: 80%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); pointer-events: none;
+    }
+    .footer .logo p { color: #ffffff !important; font-weight: 700; }
+    .footer h5 { color: #ffffff !important; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 16px; position: relative; padding-bottom: 10px; }
+    .footer h5::after { content: ''; position: absolute; bottom: 0; left: 0; width: 24px; height: 1.5px; background: linear-gradient(90deg, #ffffff, transparent); border-radius: 2px; }
+    .footer .nav-link { color: rgba(255,255,255,0.6) !important; font-size: .87rem; transition: color .2s, padding-left .2s; display: inline-flex; align-items: center; gap: 6px; padding: 0 !important; }
+    .footer .nav-link:hover { color: #ffffff !important; padding-left: 4px !important; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1); padding: 16px 0;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      color: rgba(255,255,255,0.4); font-size: .75rem; letter-spacing: .04em;
+    }
+    .footer-bottom span { color: rgba(255,255,255,0.2); }
+
+    /* ── Modals ── */
+    .modal-content {
+      background: #0d0d0d !important; border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 0 60px rgba(0,0,0,0.8); border-radius: 16px !important;
+    }
+    .modal-header { border-bottom-color: rgba(255,255,255,0.1) !important; }
+    .modal-title { color: #ffffff; font-weight: 700; }
+    .btn-close { filter: invert(1); }
+
+    /* Search modal */
+    .search-modal .searchbar {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 10px 16px; transition: border-color .2s, box-shadow .2s;
+    }
+    .search-modal .searchbar:focus-within { border-color: rgba(255,255,255,0.5); box-shadow: 0 0 0 3px rgba(255,255,255,0.1); }
+    .search-modal .searchbar svg { fill: rgba(255,255,255,0.6); flex-shrink: 0; width: 18px; height: 18px; }
+    .search-modal .searchbar .form-control { background: transparent !important; border: none !important; box-shadow: none !important; color: #ffffff !important; padding: 0 !important; font-size: .95rem; }
+    .search-modal .searchbar .form-control::placeholder { color: rgba(255,255,255,0.4); }
+    .search-modal .products > div { border-bottom: 1px solid rgba(255,255,255,0.08); transition: background .15s; border-radius: 10px; margin-bottom: 4px; }
+    .search-modal .products > div:last-child { border-bottom: none; }
+    .search-modal .products > div:hover { background: rgba(255,255,255,0.05); }
+    .search-modal .product { display: flex; align-items: center; justify-content: space-between; padding: 12px; text-decoration: none; color: inherit; }
+    .search-modal .product .left { display: flex; align-items: center; gap: 12px; }
+    .search-modal .product .left .image { width: 48px; height: 48px; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .search-modal .product .left .image img { width: 100%; height: 100%; object-fit: cover; }
+    .search-modal .product .left .text h3 { font-size: .9rem; font-weight: 600; margin: 0; color: #ffffff; }
+    .search-modal .product .left .text p { font-size: .78rem; margin: 2px 0 0; color: var(--cl-text-muted); }
+    .search-modal .product .right p { font-size: .78rem; color: #ffffff; font-weight: 600; margin: 0; }
+
+    /* ── Login Modal ── */
+    .form-control {
+      background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.15) !important;
+      color: #ffffff !important; border-radius: 10px;
+    }
+    .form-control:focus { border-color: rgba(255,255,255,0.5) !important; box-shadow: 0 0 0 3px rgba(255,255,255,0.1) !important; }
+    .form-control::placeholder { color: rgba(255,255,255,0.4) !important; }
+    .form-label { color: #ffffff; font-weight: 500; }
+    .form-text { color: var(--cl-text-muted) !important; }
+    .btn-primary {
+      background: #ffffff !important;
+      border: none !important; color: #000000 !important; font-weight: 700;
+      border-radius: 10px !important; box-shadow: 0 4px 20px rgba(255,255,255,0.2);
+      transition: box-shadow .2s, transform .15s;
+    }
+    .btn-primary:hover { box-shadow: 0 6px 28px rgba(255,255,255,0.35) !important; transform: translateY(-2px); color: #000000 !important; }
+  </style>
+</head>
+<body>
+
+<canvas id="liquid-canvas"></canvas>
+
+<svg width="0" height="0" style="position:absolute;pointer-events:none">
+  <defs>
+    <linearGradient id="star-half-grad" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="50%" stop-color="#ffffff"></stop>
+      <stop offset="50%" stop-color="rgba(255,255,255,0.2)"></stop>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="flex-wrapper">
+
+  <header class="sticky-top">
+    <nav class="navbar navbar-expand-lg component" id="main-navbar">
+      <div class="container py-2">
+        <a class="navbar-brand fw-bold" href="/">⚡ ratssoftware</a>
+        <div class="d-flex gap-2">
+          <div class="cart d-md-none">
+            <a class="btn btn-outline-primary" href="/cart">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M7 22q-.825 0-1.412-.587T5 20t.588-1.412T7 18t1.413.588T9 20t-.587 1.413T7 22m10 0q-.825 0-1.412-.587T15 20t.588-1.412T17 18t1.413.588T19 20t-.587 1.413T17 22M6.15 6l2.4 5h7l2.75-5zM5.2 4h14.75q.575 0 .875.513t.025 1.037l-3.55 6.4q-.275.5-.737.775T15.55 13H8.1L7 15h11q.425 0 .713.288T19 16t-.288.713T18 17H7q-1.125 0-1.7-.987t-.05-1.963L6.6 11.6L3 4H2q-.425 0-.712-.288T1 3t.288-.712T2 2h1.625q.275 0 .525.15t.375.425zm3.35 7h7z"></path></svg>
+            </a>
+          </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+        </div>
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
+            <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
+            <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+          </ul>
+          <ul class="navbar-nav gap-2 align-items-center">
+            <li class="nav-item">
+              <button type="button" data-bs-toggle="modal" data-bs-target="#login-modal" class="btn btn-outline-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12q-1.65 0-2.825-1.175T8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12m-8 8v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20z"></path></svg>
+                Login
+              </button>
+            </li>
+            <li class="nav-item cart d-none d-lg-block">
+              <a class="btn btn-outline-primary" href="/cart">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M7 22q-.825 0-1.412-.587T5 20t.588-1.412T7 18t1.413.588T9 20t-.587 1.413T7 22m10 0q-.825 0-1.412-.587T15 20t.588-1.412T17 18t1.413.588T19 20t-.587 1.413T17 22M6.15 6l2.4 5h7l2.75-5zM5.2 4h14.75q.575 0 .875.513t.025 1.037l-3.55 6.4q-.275.5-.737.775T15.55 13H8.1L7 15h11q.425 0 .713.288T19 16t-.288.713T18 17H7q-1.125 0-1.7-.987t-.05-1.963L6.6 11.6L3 4H2q-.425 0-.712-.288T1 3t.288-.712T2 2h1.625q.275 0 .525.15t.375.425zm3.35 7h7z"></path></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div class="components">
+
+    <section class="hero alignment-center component">
+      <div class="hero-particles" id="hero-particles"></div>
+      <div class="bg-overlay"></div>
+      <div class="container">
+        <div class="content text-center">
+          <div class="hero-badge hero-animate delay-1">
+            <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            Now Open
+          </div>
+          <h1 class="hero-animate delay-2"><span>Welcome to</span> <span class="h1-teal">ratssoftware!</span></h1>
+          <p class="hero-animate delay-3 mx-auto">Your trusted marketplace for game accounts, software, and digital goods.</p>
+
+          <div class="hero-icon-row hero-animate delay-3">
+            <div class="hero-icon-chip">
+              <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+              Secure Checkout
+            </div>
+            <div class="hero-icon-chip">
+              <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              Instant Delivery
+            </div>
+            <div class="hero-icon-chip">
+              <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+              Safe Payments
+            </div>
+            <div class="hero-icon-chip">
+              <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+              24/7 Support
+            </div>
+          </div>
+
+          <div class="form-group fake-searchbar hero-animate delay-4 mx-auto" data-bs-toggle="modal" data-bs-target="#searchModal" role="button">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:rgba(255,255,255,0.7)">
+              <circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="22" y2="22"></line>
+            </svg>
+            <input type="text" class="form-control" placeholder="Search for products..." readonly>
+          </div>
+
+          <div class="stats-wrapper hero-animate delay-5">
+            <div class="stats mx-auto">
+              <div>
+                <span class="value">80</span>
+                <span class="label">Products Sold</span>
+              </div>
+              <div>
+                <span class="value">15</span>
+                <span class="label">Total Customers</span>
+              </div>
+              <div>
+                <span class="value">4.99</span>
+                <div class="hero-star-row" id="hero-stars" data-rating="4.99"></div>
+                <span class="label">Feedback Rating</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container py-20 component" id="products">
+      <div class="section-title"><h2>Shop</h2></div>
+      <div class="row products" id="product-grid"></div>
+    </section>
+
+    <section class="py-20 component" id="reviews">
+      <div class="container">
+        <div class="section-title"><h2>Reviews</h2></div>
+        <div class="row" id="reviews-grid"></div>
+      </div>
+    </section>
+
+    <section class="py-20 faq component faq-component" id="faq">
+      <div class="container">
+        <div class="section-title"><h2>FAQ</h2></div>
+        <div class="accordion" id="faq-accordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">I have a problem logging in to my account</button></h2>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faq-accordion">
+              <div class="accordion-body"><span class="whitespace-pre-line">Check your webmail in the invoice email you received after purchase — your login credentials are included there.
+
+If you are still unable to log in, please open a support ticket on our Discord server: <a href="https://discord.gg/C8atnpFd6H" target="_blank" rel="noopener">https://discord.gg/C8atnpFd6H</a></span></div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">I haven't received my order</button></h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faq-accordion">
+              <div class="accordion-body"><span class="whitespace-pre-line">Please open a support ticket on our Discord server and our team will look into your order right away: <a href="https://discord.gg/C8atnpFd6H" target="_blank" rel="noopener">https://discord.gg/C8atnpFd6H</a></span></div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">I want to become a media partner</button></h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faq-accordion">
+              <div class="accordion-body"><span class="whitespace-pre-line">We'd love to hear from you! Join our Discord server and open a media partnership ticket — our team will walk you through everything: <a href="https://discord.gg/C8atnpFd6H" target="_blank" rel="noopener">https://discord.gg/C8atnpFd6H</a></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 socials component socials-component">
+      <div class="container">
+        <div class="section-title justify-content-center"><h2>Follow our Socials</h2></div>
+        <div class="row list d-flex justify-content-center">
+          <div class="col-12 col-md-6 col-lg-3">
+            <a href="https://discord.gg/C8atnpFd6H" class="social" target="_blank" rel="noopener">
+              <span class="left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="currentColor" d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"></path></svg>
+                Discord
+              </span>
+              <span class="right">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"></path></svg>
+              </span>
+            </a>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <a href="https://youtube.com/@ego_1sc?si=k87ZPIoZI0rZKUXG" class="social" target="_blank" rel="noopener">
+              <span class="left">
+                <svg class="icon-youtube" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="currentColor" d="M23.498 6.186a2.899 2.899 0 0 0-2.041-2.041C19.56 3.75 12 3.75 12 3.75s-7.56 0-9.457.395a2.899 2.899 0 0 0-2.041 2.041A30.16 30.16 0 0 0 0 11.998a30.16 30.16 0 0 0 .502 5.812 2.899 2.899 0 0 0 2.041 2.041C4.44 20.25 12 20.25 12 20.25s7.56 0 9.457-.395a2.899 2.899 0 0 0 2.041-2.041A30.16 30.16 0 0 0 24 11.998a30.16 30.16 0 0 0-.502-5.812zM9.75 15.019V8.978l6.249 3.02-6.25 3.02z"></path></svg>
+                YouTube
+              </span>
+              <span class="right">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"></path></svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><footer class="footer component">
+    <div class="container">
+      <div class="row py-5">
+        <div class="col-12 col-md-3 col-lg-6">
+          <div class="logo mb-3 mb-md-0"><p class="fs-5 fw-bold mb-0">⚡ <ratssoftware class="store"></ratssoftware></p></div>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h5>Navigation</h5>
+          <ul class="nav flex-column">
+            <li class="nav-item mb-2"><a href="/" class="nav-link p-0">Home</a></li>
+            <li class="nav-item mb-2"><a href="#products" class="nav-link p-0">Products</a></li>
+            <li class="nav-item mb-2"><a href="#reviews" class="nav-link p-0">Reviews</a></li>
+            <li class="nav-item mb-2"><a href="#faq" class="nav-link p-0">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h5>Legal</h5>
+          <ul class="nav flex-column">
+            <li class="nav-item mb-2"><a href="/terms" class="nav-link p-0">Terms of Service</a></li>
+            <li class="nav-item mb-2"><a href="/privacy" class="nav-link p-0">Privacy Policy</a></li>
+            <li class="nav-item mb-2"><a href="/refund" class="nav-link p-0">Refund Policy</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h5>Socials</h5>
+          <ul class="nav flex-column">
+            <li class="nav-item mb-2"><a href="https://discord.gg/C8atnpFd6H" class="nav-link p-0" target="_blank" rel="noopener">Discord</a></li>
+            <li class="nav-item mb-2"><a href="https://www.youtube.com/@Sečovcemanažer" class="nav-link p-0" target="_blank" rel="noopener">YouTube</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">© ratssoftware <span>·</span> All rights reserved</div>
+    </div>
+  </footer>
+
+</div><div class="modal fade search-modal" id="searchModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="form-group searchbar w-100">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg>
+          <input type="text" class="form-control" placeholder="Search for products..." id="search-input">
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="products" id="search-results"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="login-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Log in to Your Account</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="event.preventDefault(); alert('Login is not available on localhost demo.');">
+          <div class="mb-3">
+            <label class="form-label">E-mail Address</label>
+            <input type="email" class="form-control" placeholder="name@domain.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Log In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="group-modals-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+
+<script>
+(function() {
+
+  /* ══════════════════════════════════════════
+     DATA
+  ══════════════════════════════════════════ */
+  const GROUPS = [
+    {
+      id: 'fivem-sw',
+      title: 'Fivem Softwares',
+      img: 'https://ratssoftware.mysellauth.com/storage/images/703843.webp',
+      badge: null,
+      products: [
+        { name: 'Ambani FiveM', img: 'https://ratssoftware.mysellauth.com/storage/images/848820.webp', price: '€4.99 – €24.99', stock: 9 },
+      ]
+    },
+    {
+      id: 'fivem',
+      title: 'Fivem',
+      img: 'https://ratssoftware.mysellauth.com/storage/images/703845.webp',
+      badge: 'HOT!',
+      products: [
+        { name: 'FiveM Ready Rockstar', img: 'https://ratssoftware.mysellauth.com/storage/images/703845.webp', price: '€0.25', oldPrice: '€0.35', stock: 81 },
+        { name: 'Fivem Activation Code ', img: 'https://ratssoftware.mysellauth.com/storage/images/703845.webp', price: '€0.30', oldPrice: '€0.45', stock: 81 },
+        { name: 'Spoof Bundle', img: 'https://ratssoftware.mysellauth.com/storage/images/703845.webp', price: '€0.75', oldPrice: '€1', stock: 0 },
+      ]
+    },
+    {
+      id: 'streaming',
+      title: 'Premium Streaming Accounts',
+      img: 'https://ratssoftware.mysellauth.com/storage/images/703846.webp',
+      badge: 'HOT!',
+      products: [
+        { name: 'Disney+ Acc NFA', img: 'https://imagedelivery.net/HL_Fwm__tlvUGLZF2p74xw/1b4d3bbf-12e0-429f-996d-014b70918800/public', price: '€0.39', oldPrice: '€0.89', stock: 0 },
+        { name: 'Spotify Account', img: 'https://imagedelivery.net/HL_Fwm__tlvUGLZF2p74xw/1b4d3bbf-12e0-429f-996d-014b70918800/public', price: '€0.39', oldPrice: '€0.89', stock: 0 },
+        { name: ' Netflix Acc 1 Month ', img: 'https://imagedelivery.net/HL_Fwm__tlvUGLZF2p74xw/1c51e4af-81ff-4419-d27f-6e448a960f00/public', price: '€0.35', oldPrice: '€2.00', stock: 0 },
+        { name: ' Netflix Acc NF', img: 'https://imagedelivery.net/HL_Fwm__tlvUGLZF2p74xw/1c51e4af-81ff-4419-d27f-6e448a960f00/public', price: '€0.35', oldPrice: '€2.00', stock: 0 },
+       ]
+    },
+    {
+      id: 'accounts',
+      title: 'Accounts',
+      img: 'https://ratssoftware.mysellauth.com/storage/images/703844.webp',
+      badge: null,
+      products: [
+        { name: 'Steam Acc', img: 'https://imagedelivery.net/HL_Fwm__tlvUGLZF2p74xw/9aa041a8-6911-4861-b6ac-bb4a4c187900/public', price: '€0.01', oldPrice: '€0.05', stock: 851 },
+        { name: 'Discord Acc', img: 'https://imagedelivery.net/HL_Fwm__tlvUGLZF2p74xw/a9e6df4f-59b2-4db9-760e-613ea872ef00/public', price: '€0.12 – €3.00', oldPrice: '€0.15 – €4.00', stock: 43 },
+        { name: 'Mails', img: null, price: '€0.02 – €0.03', oldPrice: '€0.05', stock: 1 },
+        { name: 'Nitro Promo Links', img: null, price: '€0.30 – €0.65', stock: 4 },
+      ]
+    },
+,
+    {
+      id: 'roblox',
+      title: 'Roblox',
+      img: 'https://ratssoftware.mysellauth.com/storage/images/703839.webp',
+      badge: null,
+      products: [
+        { name: 'Robux', img: 'https://ratssoftware.mysellauth.com/storage/images/703839.webp', price: '€0.01', oldPrice: '€0.03', stock: -1 },
+        { name: 'Petsim 99 Gems', img: 'https://imagedelivery.net/HL_Fwm__tlvUGLZF2p74xw/5eb00165-4a12-4c0d-fae0-64eaade44d00/public', price: '€0.35', oldPrice: '€0.40', stock: 8 },
+      ]
+    },
+    {
+      id: 'valorant',
+      title: 'Valorant',
+      img: 'https://ratssoftware.mysellauth.com/storage/images/797015.webp',
+      badge: 'hot!',
+      products: [
+        { name: 'Ambani Valorant', img: 'https://ratssoftware.mysellauth.com/storage/images/848820.webp', price: '€4.99 – €29.99', stock: 12 },
+      ]
+    },
+    {
+      id: 'rust',
+      title: 'Rust',
+      img: 'https://ratssoftware.mysellauth.com/storage/images/723451.webp',
+      badge: 'HOT!',
+      products: [
+        { name: 'Rev Ai', img: 'https://ratssoftware.mysellauth.com/storage/images/848820.webp', price: '€4.99 – €29.99', stock: 12 },
+        { name: 'rust script v2', img: 'https://ratssoftware.mysellauth.com/storage/images/848820.webp', price: '€4.99 – €29.99', stock: 12 },
+        { name: 'Rust H4X', img: 'https://ratssoftware.mysellauth.com/storage/images/848820.webp', price: '€4.99 – €29.99', stock: 12 },
+        { name: 'Revolex Script 1', img: 'https://ratssoftware.mysellauth.com/storage/images/848820.webp', price: '€4.99 – €29.99', stock: 12 },
+      ]
+    }
+  ];
+
+  const REVIEWS = [
+    { stars: 5, message: 'Automatic feedback after 7 days.', item: 'Petsim 99 Bundle (10 Huge Pets)', date: 'May 07, 2026' },
+    { stars: 5, message: 'Automatic feedback after 7 days.', item: 'FiveM Ready Rockstar (Rockstar Fresh Codes)', date: 'May 06, 2026' },
+    { stars: 5, message: 'Automatic feedback after 7 days.', item: 'FiveM Ready Rockstar (Rockstar Fresh )', date: 'May 06, 2026' },
+    { stars: 5, message: 'Automatic feedback after 7 days.', item: 'Discord Acc (FA Discord Accounts Aged)', date: 'May 06, 2026' },
+  ];
+
+  /* ══════════════════════════════════════════
+     RENDER PRODUCTS
+  ══════════════════════════════════════════ */
+  const grid = document.getElementById('product-grid');
+  const modalsContainer = document.getElementById('group-modals-container');
+
+  function placeholderSVG() {
+    return `<div class="product-img-placeholder aspect-product-card-image" style="color: #ffffff;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256">
+        <path fill="currentColor" d="m222.72 67.91l-88-48.18a13.9 13.9 0 0 0-13.44 0l-88 48.18A14 14 0 0 0 26 80.18v95.64a14 14 0 0 0 7.28 12.27l88 48.18a13.92 13.92 0 0 0 13.44 0l88-48.18a14 14 0 0 0 7.28-12.27V80.18a14 14 0 0 0-7.28-12.27ZM127 30.25a2 2 0 0 1 1.92 0L212.51 76l-33.94 18.57l-84.52-46.26ZM122 223l-83-45.43a2 2 0 0 1-1-1.75V86.66l84 46ZM43.49 76l38.07-20.85l84.51 46.26L128 122.24ZM218 175.82a2 2 0 0 1-1 1.75L134 223v-90.36l36-19.71V152a6 6 0 0 0 12 0v-45.63l36-19.71Z"></path>
+      </svg>
+    </div>`;
+  }
+
+  function stockLabel(stock) {
+    if (stock === -1) return '<span class="stock-unlimited"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 256 256" width="14" height="14"><path d="M248,128a56,56,0,0,1-95.6,39.6l-.33-.35L92.12,99.55a40,40,0,1,0,0,56.9l8.52-9.62a8,8,0,1,1,12,10.61l-8.69,9.81-.33.35a56,56,0,1,1,0-79.2l.33.35,59.95,67.7a40,40,0,1,0,0-56.9l-8.52,9.62a8,8,0,1,1-12-10.61l8.69-9.81.33-.35A56,56,0,0,1,248,128Z"></path></svg> In Stock</span>';
+    if (stock === 0) return 'Out of Stock';
+    return stock + ' In Stock';
+  }
+
+  function productCardHTML(p, idx) {
+    const imgHTML = p.img
+      ? `<img src="${p.img}" class="img-fluid aspect-product-card-image object-product-image" loading="lazy">`
+      : placeholderSVG();
+    const priceHTML = p.oldPrice
+      ? `${p.price} <s class="opacity-50 ms-1">${p.oldPrice}</s>`
+      : p.price;
+    return `
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3 mb-4">
+        <div class="product-card-wrapper" data-tilt style="animation-delay:${idx*0.07}s">
+          <div class="product-card-inner">
+            <div class="product-card-tilt-shine"></div>
+            <a class="card text-decoration-none" href="javascript:void(0)">
+              <div class="card-img-top aspect-product-card-image position-relative">
+                ${imgHTML}
+                <div class="overlay"><button class="btn btn-primary btn-sm">View Details</button></div>
+              </div>
+              <div class="card-body">
+                <div class="info">
+                  <p class="price">${priceHTML}</p>
+                  <p class="text-primary" style="color: #ffffff !important;">${stockLabel(p.stock)}</p>
+                </div>
+                <h5 class="card-title">${p.name}</h5>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Render group cards in main grid
+  GROUPS.forEach((g, i) => {
+    const minMax = getGroupPriceRange(g);
+    const badgeHTML = g.badge ? `<div class="badges"><div>${g.badge}</div></div>` : '';
+    const linkAttrs = g.isDirect
+      ? `href="javascript:void(0)"`
+      : `href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#group-modal-${g.id}"`;
+    const countLabel = g.isDirect ? stockLabel(g.directProduct.stock) : g.products.length + ' Products';
+
+    grid.innerHTML += `
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3 mb-4">
+        <div class="product-card-wrapper" data-tilt style="animation-delay:${i*0.07}s">
+          <div class="product-card-inner">
+            <div class="product-card-tilt-shine"></div>
+            <a class="card text-decoration-none" ${linkAttrs}>
+              <div class="card-img-top aspect-product-card-image position-relative">
+                <img src="${g.img}" class="img-fluid aspect-product-card-image object-product-image" loading="lazy">
+                <div class="overlay"><button class="btn btn-primary btn-sm">View Details</button></div>
+                ${badgeHTML}
+              </div>
+              <div class="card-body">
+                <div class="info">
+                  <p class="price">${minMax}</p>
+                  <p class="text-primary" style="color: #ffffff !important;">${countLabel}</p>
+                </div>
+                <h5 class="card-title">${g.title}</h5>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>`;
+
+    // Build group modal
+    if (!g.isDirect) {
+      let productsHTML = '';
+      g.products.forEach((p, j) => { productsHTML += productCardHTML(p, j); });
+      modalsContainer.innerHTML += `
+        <div class="modal fade" id="group-modal-${g.id}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">${g.title} Products</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body"><div class="products row">${productsHTML}</div></div>
+            </div>
+          </div>
+        </div>`;
+    }
+  });
+
+  function getGroupPriceRange(g) {
+    const prods = g.isDirect ? [g.directProduct] : g.products;
+    if (!prods.length) return '–';
+    // Just show first product price as representative
+    return prods[0].price;
+  }
+
+  /* ══════════════════════════════════════════
+     RENDER REVIEWS
+  ══════════════════════════════════════════ */
+  const reviewsGrid = document.getElementById('reviews-grid');
+  REVIEWS.forEach(r => {
+    let starsHTML = '';
+    for (let i = 0; i < 5; i++) {
+      starsHTML += `<svg xmlns="http://www.w3.org/2000/svg" fill="#FFD700" viewBox="0 0 24 24" stroke-width="1.5" stroke="#FFD700"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"></path></svg>`;
+    }
+    reviewsGrid.innerHTML += `
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="testimonial">
+          <div class="main">
+            <div class="header">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="quote"><path fill="currentColor" d="M6.5 10c-.223 0-.437.034-.65.065c.069-.232.14-.468.254-.68c.114-.308.292-.575.469-.844c.148-.291.409-.488.601-.737c.201-.242.475-.403.692-.604c.213-.21.492-.315.714-.463c.232-.133.434-.28.65-.35l.539-.222l.474-.197l-.485-1.938l-.597.144c-.191.048-.424.104-.689.171c-.271.05-.56.187-.882.312c-.318.142-.686.238-1.028.466c-.344.218-.741.4-1.091.692c-.339.301-.748.562-1.05.945c-.33.358-.656.734-.909 1.162c-.293.408-.492.856-.702 1.299c-.19.443-.343.896-.468 1.336c-.237.882-.343 1.72-.384 2.437c-.034.718-.014 1.315.028 1.747c.015.204.043.402.063.539l.025.168l.026-.006A4.5 4.5 0 1 0 6.5 10m11 0c-.223 0-.437.034-.65.065c.069-.232.14-.468.254-.68c.114-.308.292-.575.469-.844c.148-.291.409-.488.601-.737c.201-.242.475-.403.692-.604c.213-.21.492-.315.714-.463c.232-.133.434-.28.65-.35l.539-.222l.474-.197l-.485-1.938l-.597.144c-.191.048-.424.104-.689.171c-.271.05-.56.187-.882.312c-.317.143-.686.238-1.028.467c-.344.218-.741.4-1.091.692c-.339.301-.748.562-1.05.944c-.33.358-.656.734-.909 1.162c-.293.408-.492.856-.702 1.299c-.19.443-.343.896-.468 1.336c-.237.882-.343 1.72-.384 2.437c-.034.718-.014 1.315.028 1.747c.015.204.043.402.063.539l.025.168l.026-.006A4.5 4.5 0 1 0 17.5 10"></path></svg>
+              <div class="stars">${starsHTML}</div>
+            </div>
+            <div class="content">
+              <div class="message"><p><span>${r.message}</span></p></div>
+            </div>
+          </div>
+          <div class="footer">
+            <div class="items">${r.item}</div>
+            <div class="date">${r.date}</div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  /* ══════════════════════════════════════════
+     SEARCH
+  ══════════════════════════════════════════ */
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  const allProducts = [];
+  GROUPS.forEach(g => {
+    const prods = g.isDirect ? [g.directProduct] : g.products;
+    prods.forEach(p => allProducts.push(p));
+  });
+
+  function renderSearch(term) {
+    const t = term.toLowerCase();
+    const filtered = t ? allProducts.filter(p => p.name.toLowerCase().includes(t)) : allProducts;
+    let html = '';
+    filtered.forEach(p => {
+      const imgHTML = p.img
+        ? `<img src="${p.img}">`
+        : '<div style="width:48px;height:48px;background:rgba(255,255,255,0.08);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#ffffff;font-size:12px;">N/A</div>';
+      html += `<div><a href="javascript:void(0)" class="product">
+        <div class="left">
+          <div class="image">${imgHTML}</div>
+          <div class="text"><h3>${p.name}</h3><p>${p.price}</p></div>
+        </div>
+        <div class="right"><p>${stockLabel(p.stock)}</p></div>
+      </a></div>`;
+    });
+    searchResults.innerHTML = html || '<p style="color:rgba(255,255,255,0.4);padding:20px;text-align:center;">No products found.</p>';
+  }
+
+  searchInput.addEventListener('input', e => renderSearch(e.target.value));
+  renderSearch('');
+
+  document.getElementById('searchModal').addEventListener('shown.bs.modal', function() {
+    searchInput.focus();
+  });
+
+  /* ══════════════════════════════════════════
+     HERO PARTICLES
+  ══════════════════════════════════════════ */
+  const heroContainer = document.getElementById('hero-particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'hero-particle';
+    const size = 3 + Math.random() * 6;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${8+Math.random()*14}s;animation-delay:-${Math.random()*12}s;opacity:${0.3+Math.random()*0.5};`;
+    heroContainer.appendChild(p);
+  }
+
+  /* ══════════════════════════════════════════
+     HERO STARS
+  ══════════════════════════════════════════ */
+  const starEl = document.getElementById('hero-stars');
+  if (starEl) {
+    const rating = parseFloat(starEl.dataset.rating) || 0;
+    const starPath = 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z';
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      const cls = rating >= i ? 'full' : (rating >= i - 0.5 ? 'half' : 'empty');
+      html += `<span class="hero-star ${cls}"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="${starPath}"/></svg></span>`;
+    }
+    starEl.innerHTML = html;
+  }
+
+  /* ══════════════════════════════════════════
+     NAVBAR SCROLL
+  ══════════════════════════════════════════ */
+  const navbar = document.getElementById('main-navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  /* ══════════════════════════════════════════
+     PRODUCT CARD TILT
+  ══════════════════════════════════════════ */
+  const TILT_MAX = 18, LIFT_PX = 18, SPRING_IN = 0.12, SPRING_OUT = 0.08;
+
+  function initTilt(card) {
+    if (card._tiltInit) return;
+    card._tiltInit = true;
+    const inner = card.querySelector('.product-card-inner');
+    const shine = card.querySelector('.product-card-tilt-shine');
+    let tx=0, ty=0, tz=0, targetX=0, targetY=0, targetZ=0, raf=null, hovering=false;
+    function lerp(a,b,t){ return a+(b-a)*t; }
+    function tick() {
+      const f = hovering ? SPRING_IN : SPRING_OUT;
+      tx=lerp(tx,targetX,f); ty=lerp(ty,targetY,f); tz=lerp(tz,targetZ,f);
+      inner.style.transform = `rotateX(${tx}deg) rotateY(${ty}deg) translateZ(${tz}px)`;
+      const angle = Math.atan2(ty,-tx)*(180/Math.PI)+90;
+      shine.style.background = `linear-gradient(${angle}deg, rgba(255,255,255,0.06) 0%, transparent 55%)`;
+      const normX=(ty/TILT_MAX)*50+50, normY=(-tx/TILT_MAX)*50+50;
+      inner.style.setProperty('--mx',normX+'%'); inner.style.setProperty('--my',normY+'%');
+      const moving = Math.abs(tx-targetX)>0.01||Math.abs(ty-targetY)>0.01||Math.abs(tz-targetZ)>0.01;
+      if(moving||hovering) raf=requestAnimationFrame(tick); else { inner.style.transform=''; raf=null; }
+    }
+    card.addEventListener('mouseenter',()=>{ hovering=true; targetZ=LIFT_PX; if(!raf)raf=requestAnimationFrame(tick); });
+    card.addEventListener('mousemove',e=>{ const r=card.getBoundingClientRect(); targetY=(e.clientX-r.left)/r.width-.5; targetX=-((e.clientY-r.top)/r.height-.5); targetY*=TILT_MAX*2; targetX*=TILT_MAX*2; if(!raf)raf=requestAnimationFrame(tick); });
+    card.addEventListener('mouseleave',()=>{ hovering=false; targetX=0; targetY=0; targetZ=0; if(!raf)raf=requestAnimationFrame(tick); });
+  }
+
+  function initAllTilts() { document.querySelectorAll('[data-tilt]').forEach(initTilt); }
+  initAllTilts();
+
+  // Also init tilts when modals open
+  document.addEventListener('shown.bs.modal', () => { setTimeout(initAllTilts, 50); });
+
+  /* ══════════════════════════════════════════
+     SOCIAL CARD MOUSE LIGHT
+  ══════════════════════════════════════════ */
+  document.querySelectorAll('.socials-component .social').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+      card.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+    });
+  });
+
+  /* ══════════════════════════════════════════
+     LIQUID BACKGROUND
+  ══════════════════════════════════════════ */
+  const canvas = document.getElementById('liquid-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const BLOBS = [
+    { x:.20, y:.30, r:.38, vx: .00012, vy: .00009, color:'rgba(255, 255, 255, 0.05)' },
+    { x:.70, y:.20, r:.32, vx:-.00008, vy: .00013, color:'rgba(255, 255, 255, 0.03)' },
+    { x:.50, y:.70, r:.42, vx: .00010, vy:-.00011, color:'rgba(255, 255, 255, 0.06)' },
+    { x:.85, y:.65, r:.28, vx:-.00014, vy:-.00007, color:'rgba(255, 255, 255, 0.04)' },
+    { x:.10, y:.80, r:.25, vx: .00009, vy: .00012, color:'rgba(255, 255, 255, 0.05)' },
+    { x:.60, y:.45, r:.35, vx:-.00011, vy: .00008, color:'rgba(255, 255, 255, 0.04)' },
+  ];
+
+  let W, H, t = 0;
+  function resize() { W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  function draw() {
+    t++;
+    ctx.fillStyle = '#050505'; ctx.fillRect(0,0,W,H);
+
+    // Grain
+    if (t % 3 === 0) {
+      const grain = ctx.createImageData(W, H);
+      const d = grain.data;
+      for (let i = 0; i < d.length; i += 16) {
+        const v = Math.random()*25|0;
+        d[i]=d[i+1]=d[i+2]=v; d[i+3]=18;
+        if(i+7<d.length){d[i+4]=d[i+5]=d[i+6]=v;d[i+7]=18;}
+        if(i+11<d.length){d[i+8]=d[i+9]=d[i+10]=v;d[i+11]=18;}
+        if(i+15<d.length){d[i+12]=d[i+13]=d[i+14]=v;d[i+15]=18;}
+      }
+      ctx.putImageData(grain,0,0);
+    }
+
+    BLOBS.forEach(b => {
+      b.x += b.vx + Math.sin(t*0.0007+b.r)*0.0003;
+      b.y += b.vy + Math.cos(t*0.0009+b.r)*0.0003;
+      if(b.x<-.1)b.x=1.1; if(b.x>1.1)b.x=-.1;
+      if(b.y<-.1)b.y=1.1; if(b.y>1.1)b.y=-.1;
+      const px=b.x*W, py=b.y*H, pr=b.r*Math.max(W,H);
+      const grad=ctx.createRadialGradient(px,py,0,px,py,pr);
+      grad.addColorStop(0,b.color);
+      grad.addColorStop(0.5,b.color.replace(/[\d.]+\)$/,'0.02)'));
+      grad.addColorStop(1,'transparent');
+      ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(px,py,pr,0,Math.PI*2); ctx.fill();
+    });
+
+    // Shimmer
+    const shimmerY=(Math.sin(t*0.004)*.5+.5)*H;
+    const shimmer=ctx.createLinearGradient(0,shimmerY-120,0,shimmerY+120);
+    shimmer.addColorStop(0,'transparent');
+    shimmer.addColorStop(0.5,'rgba(255,255,255,0.03)');
+    shimmer.addColorStop(1,'transparent');
+    ctx.fillStyle=shimmer; ctx.fillRect(0,0,W,H);
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  /* ══════════════════════════════════════════
+     CLICK PARTICLES
+  ══════════════════════════════════════════ */
+  const COLORS = ['#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff'];
+  document.addEventListener('click', e => {
+    const count = 14+Math.floor(Math.random()*8);
+    for (let i=0;i<count;i++) {
+      const el = document.createElement('div');
+      el.className = 'click-particle';
+      const size = 3+Math.random()*5;
+      const angle = Math.random()*Math.PI*2;
+      const dist = 30+Math.random()*70;
+      const tx = Math.cos(angle)*dist;
+      const ty = Math.sin(angle)*dist;
+      const color = COLORS[Math.floor(Math.random()*COLORS.length)];
+      const dur = 0.5+Math.random()*0.4;
+      el.style.cssText = `width:${size}px;height:${size}px;left:${x=e.clientX-size/2}px;top:${e.clientY-size/2}px;background:${color};box-shadow:0 0 ${size*2}px ${color};--tx:${tx}px;--ty:${ty}px;animation-duration:${dur}s;`;
+      document.body.appendChild(el);
+      el.addEventListener('animationend', ()=>el.remove());
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
